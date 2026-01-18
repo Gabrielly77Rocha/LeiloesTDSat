@@ -6,16 +6,24 @@ import javax.swing.JOptionPane;
 
 public class ProdutosDAO {
 
-    Connection conn;
-    PreparedStatement pstm;
-    ResultSet rs;
-    ArrayList<ProdutosDTO> lista = new ArrayList<>();
+    private Connection conn;
+    private PreparedStatement pstm;
+    private ResultSet rs;
+    private ArrayList<ProdutosDTO> lista;
 
+    // 🔹 CONSTRUTOR — abre a conexão
     public ProdutosDAO() {
-        conn = new conectaDAO().conectaBD();
+        conn = new conectaDAO().connectDB();
     }
 
+    // 🔹 ATIVIDADE 2 — CADASTRAR PRODUTO
     public void cadastrarProduto(ProdutosDTO produto) {
+
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Erro: conexão com o banco não estabelecida.");
+            return;
+        }
+
         String sql = "INSERT INTO produtos (nome, valor, status) VALUES (?, ?, ?)";
 
         try {
@@ -24,15 +32,24 @@ public class ProdutosDAO {
             pstm.setInt(2, produto.getValor());
             pstm.setString(3, produto.getStatus());
 
-            pstm.execute();
+            pstm.executeUpdate();
             pstm.close();
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao cadastrar produto");
+            JOptionPane.showMessageDialog(null, "Erro ao cadastrar produto:\n" + e.getMessage());
         }
     }
 
+    // 🔹 ATIVIDADE 2 — LISTAR PRODUTOS
     public ArrayList<ProdutosDTO> listarProdutos() {
+
         lista = new ArrayList<>();
+
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Erro: conexão com o banco não estabelecida.");
+            return lista;
+        }
+
         String sql = "SELECT * FROM produtos";
 
         try {
@@ -51,29 +68,45 @@ public class ProdutosDAO {
 
             rs.close();
             pstm.close();
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao listar produtos");
+            JOptionPane.showMessageDialog(null, "Erro ao listar produtos:\n" + e.getMessage());
         }
 
         return lista;
     }
 
-    // 🔹 ATIVIDADE 3
+    // 🔹 ATIVIDADE 3 — VENDER PRODUTO
     public void venderProduto(int id) {
+
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Erro: conexão com o banco não estabelecida.");
+            return;
+        }
+
         String sql = "UPDATE produtos SET status = 'Vendido' WHERE id = ?";
 
         try {
             pstm = conn.prepareStatement(sql);
             pstm.setInt(1, id);
-            pstm.execute();
+            pstm.executeUpdate();
             pstm.close();
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao vender produto");
+            JOptionPane.showMessageDialog(null, "Erro ao vender produto:\n" + e.getMessage());
         }
     }
 
+    // 🔹 ATIVIDADE 3 — LISTAR PRODUTOS VENDIDOS
     public ArrayList<ProdutosDTO> listarProdutosVendidos() {
+
         lista = new ArrayList<>();
+
+        if (conn == null) {
+            JOptionPane.showMessageDialog(null, "Erro: conexão com o banco não estabelecida.");
+            return lista;
+        }
+
         String sql = "SELECT * FROM produtos WHERE status = 'Vendido'";
 
         try {
@@ -92,8 +125,9 @@ public class ProdutosDAO {
 
             rs.close();
             pstm.close();
+
         } catch (Exception e) {
-            JOptionPane.showMessageDialog(null, "Erro ao listar produtos vendidos");
+            JOptionPane.showMessageDialog(null, "Erro ao listar produtos vendidos:\n" + e.getMessage());
         }
 
         return lista;
